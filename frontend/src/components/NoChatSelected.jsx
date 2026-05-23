@@ -2,24 +2,27 @@ import { MessageSquare } from "lucide-react";
 
 const NoChatSelected = () => {
   return (
-    <div className="w-full flex flex-1 flex-col items-center justify-center p-16 bg-base-100/50">
-      <div className="max-w-md text-center space-y-6">
-        {/* Icon Display */}
-        <div className="flex justify-center gap-4 mb-4">
-          <div className="relative">
-            <div
-              className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center
-             justify-center animate-bounce"
-            >
-              <MessageSquare className="w-8 h-8 text-primary " />
-            </div>
+    <div className="w-full flex flex-1 flex-col items-center justify-center bg-base-100">
+      <div className="max-w-md text-center px-6">
+        <div className="flex justify-center mb-8">
+          <div
+            className="
+              size-20 rounded-3xl
+              bg-primary/10
+              flex items-center justify-center
+              shadow-lg shadow-primary/10
+            "
+          >
+            <MessageSquare className="size-10 text-primary" />
           </div>
         </div>
 
-        {/* Welcome Text */}
-        <h2 className="text-2xl font-bold">Welcome to Chatty!</h2>
-        <p className="text-base-content/60">
-          Select a conversation from the sidebar to start chatting
+        <h2 className="text-4xl font-bold mb-4">
+          Welcome to SyncChat!
+        </h2>
+
+        <p className="text-lg text-base-content/60 leading-relaxed">
+          Select a conversation from the sidebar to start chatting on SyncChat.
         </p>
       </div>
     </div>

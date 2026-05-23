@@ -7,27 +7,49 @@ const Navbar = () => {
 
   return (
     <header
-      className="bg-base-100 border-b border-base-300 fixed w-full top-0 z-40 
-    backdrop-blur-lg bg-base-100/80"
+      className="
+        fixed top-0 z-40 w-full
+        border-b border-base-300
+        bg-base-100/95
+        backdrop-blur-lg
+      "
     >
-      <div className="container mx-auto px-4 h-16">
+      <div className="mx-auto px-4 sm:px-6 h-16">
         <div className="flex items-center justify-between h-full">
-          <div className="flex items-center gap-8">
-            <Link to="/" className="flex items-center gap-2.5 hover:opacity-80 transition-all">
-              <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                <MessageSquare className="w-5 h-5 text-primary" />
-              </div>
-              <h1 className="text-lg font-bold">Chatty</h1>
-            </Link>
-          </div>
+          
+          {/* LOGO */}
+          <Link
+            to="/"
+            className="flex items-center gap-2 hover:opacity-80 transition-all"
+          >
+            <div className="size-10 rounded-xl bg-primary text-primary-content flex items-center justify-center shadow-sm">
+              <MessageSquare className="w-5 h-5" />
+            </div>
 
-          <div className="flex items-center gap-2">
+            <div className="flex flex-col leading-none">
+              <h1 className="text-2xl font-extrabold tracking-tight">
+                SyncChat
+              </h1>
+
+              <span className="text-[11px] text-base-content/60 hidden sm:block">
+                Find and Connect
+              </span>
+            </div>
+          </Link>
+
+          {/* RIGHT SIDE */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
-              to={"/settings"}
-              className={`
-              btn btn-sm gap-2 transition-colors
-              
-              `}
+              to="/settings"
+              className="
+                btn btn-sm
+                border border-base-300
+                bg-base-100
+                hover:bg-base-200
+                rounded-lg
+                gap-2
+                normal-case
+              "
             >
               <Settings className="w-4 h-4" />
               <span className="hidden sm:inline">Settings</span>
@@ -35,13 +57,39 @@ const Navbar = () => {
 
             {authUser && (
               <>
-                <Link to={"/profile"} className={`btn btn-sm gap-2`}>
-                  <User className="size-5" />
-                  <span className="hidden sm:inline">Profile</span>
+                <Link
+                  to="/profile"
+                  className="
+                    btn btn-sm
+                    border border-base-300
+                    bg-base-100
+                    hover:bg-base-200
+                    rounded-lg
+                    gap-2
+                    normal-case
+                  "
+                >
+                  <User className="size-4" />
+
+                  <span className="hidden md:inline">
+                    {authUser.fullName?.split(" ")[0] || "Profile"}
+                  </span>
                 </Link>
 
-                <button className="flex gap-2 items-center" onClick={logout}>
-                  <LogOut className="size-5" />
+                <button
+                  onClick={logout}
+                  className="
+                    btn btn-sm
+                    border border-base-300
+                    bg-base-100
+                    hover:bg-error hover:text-error-content
+                    rounded-lg
+                    gap-2
+                    normal-case
+                  "
+                >
+                  <LogOut className="size-4" />
+
                   <span className="hidden sm:inline">Logout</span>
                 </button>
               </>
@@ -52,4 +100,5 @@ const Navbar = () => {
     </header>
   );
 };
+
 export default Navbar;

@@ -9,6 +9,10 @@ export const useChatStore = create((set, get) => ({
   selectedUser: null,
   isUsersLoading: false,
   isMessagesLoading: false,
+  isSendingMessage: false,
+
+  isTyping: false,
+  typingTimeout: null,
 
   getUsers: async () => {
     set({ isUsersLoading: true });
@@ -33,13 +37,27 @@ export const useChatStore = create((set, get) => ({
       set({ isMessagesLoading: false });
     }
   },
+
   sendMessage: async (messageData) => {
-    const { selectedUser, messages } = get();
+    const { selectedUser, isSendingMessage } = get();
+
+    if (!selectedUser || isSendingMessage) return;
+
+    set({ isSendingMessage: true });
+
     try {
-      const res = await axiosInstance.post(`/messages/send/${selectedUser._id}`, messageData);
-      set({ messages: [...messages, res.data] });
+      const res = await axiosInstance.post(
+        `/messages/send/${selectedUser._id}`,
+        messageData
+      );
+
+      set({
+        messages: [...get().messages, res.data],
+      });
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to send message");
+    } finally {
+      set({ isSendingMessage: false });
     }
   },
 
@@ -48,9 +66,12 @@ export const useChatStore = create((set, get) => ({
     if (!selectedUser) return;
 
     const socket = useAuthStore.getState().socket;
+    if (!socket) return;
 
     socket.on("newMessage", (newMessage) => {
-      const isMessageSentFromSelectedUser = newMessage.senderId === selectedUser._id;
+      const isMessageSentFromSelectedUser =
+        newMessage.senderId === selectedUser._id;
+
       if (!isMessageSentFromSelectedUser) return;
 
       set({
@@ -61,8 +82,84 @@ export const useChatStore = create((set, get) => ({
 
   unsubscribeFromMessages: () => {
     const socket = useAuthStore.getState().socket;
+    if (!socket) return;
+
     socket.off("newMessage");
   },
 
-  setSelectedUser: (selectedUser) => set({ selectedUser }),
+  startTyping: () => {
+    const { selectedUser, typingTimeout } = get();
+    const socket = useAuthStore.getState().socket;
+    const authUser = useAuthStore.getState().authUser;
+
+    if (!socket || !selectedUser || !authUser) return;
+
+    socket.emit("typing", {
+      receiverId: selectedUser._id,
+      senderId: authUser._id,
+    });
+
+    if (typingTimeout) clearTimeout(typingTimeout);
+
+    const timeout = setTimeout(() => {
+      socket.emit("stopTyping", {
+        receiverId: selectedUser._id,
+        senderId: authUser._id,
+      });
+
+      set({ typingTimeout: null });
+    }, 1500);
+
+    set({ typingTimeout: timeout });
+  },
+
+  stopTyping: () => {
+    const { selectedUser, typingTimeout } = get();
+    const socket = useAuthStore.getState().socket;
+    const authUser = useAuthStore.getState().authUser;
+
+    if (!socket || !selectedUser || !authUser) return;
+
+    if (typingTimeout) clearTimeout(typingTimeout);
+
+    socket.emit("stopTyping", {
+      receiverId: selectedUser._id,
+      senderId: authUser._id,
+    });
+
+    set({ typingTimeout: null });
+  },
+
+  subscribeToTyping: () => {
+    const socket = useAuthStore.getState().socket;
+    if (!socket) return;
+
+    socket.on("typing", ({ senderId }) => {
+      const { selectedUser } = get();
+
+      if (selectedUser?._id === senderId) {
+        set({ isTyping: true });
+      }
+    });
+
+    socket.on("stopTyping", ({ senderId }) => {
+      const { selectedUser } = get();
+
+      if (selectedUser?._id === senderId) {
+        set({ isTyping: false });
+      }
+    });
+  },
+
+  unsubscribeFromTyping: () => {
+    const socket = useAuthStore.getState().socket;
+    if (!socket) return;
+
+    socket.off("typing");
+    socket.off("stopTyping");
+  },
+
+  setSelectedUser: (selectedUser) => {
+    set({ selectedUser, isTyping: false });
+  },
 }));
