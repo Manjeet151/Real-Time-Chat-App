@@ -25,10 +25,10 @@ const MessageInput = () => {
 
     if (!file) return;
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image size must be less than 5MB");
-      return;
-    }
+   if (file.size > 7 * 1024 * 1024) {
+  toast.error("Image size must be less than 7MB");
+  return;
+}
 
     if (!file.type.startsWith("image/")) {
       toast.error("Please select an image file");
